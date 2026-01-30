@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Profile</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>My Profile</h1>
+
+    <div id="msg" class="msg"></div>
+
+    <div class="profile" id="profile" style="display:none;">
+      <div class="kv"><b>User ID:</b> <span id="uid"></span></div>
+      <div class="kv"><b>Email:</b> <span id="email"></span></div>
+      <div class="kv"><b>Created:</b> <span id="created"></span></div>
+      <div class="kv"><b>Bio:</b> <span id="bio"></span></div>
+
+      <div class="row">
+        <button class="secondary" type="button" onclick="logout()">Logout</button>
+        <button type="button" onclick="window.location.href='/login.html'">Go Login</button>
+      </div>
+    </div>
+
+    <div class="small">
+      <a href="/login.html">Login</a> · <a href="/register.html">Register</a>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    const msg = document.getElementById("msg");
+    const box = document.getElementById("profile");
+
+    async function loadProfile() {
+      msg.style.display = "block";
+      setMsg(msg, "ok", "Загрузка профиля...");
+
+      const r = await apiGet("/profile");
+
+      if (r.ok && r.data?.success) {
+        msg.style.display = "none";
+        box.style.display = "block";
+
+        document.getElementById("uid").textContent = r.data.data.user.id;
+        document.getElementById("email").textContent = r.data.data.user.email;
+        document.getElementById("created").textContent = r.data.data.user.createdAt;
+
+        const bio = r.data.data.profile?.bio ?? "";
+        document.getElementById("bio").textContent = bio;
+      } else {
+        const m = r.data?.error?.message || "Нужно войти (нет токена)";
+        setMsg(msg, "err", m + " (status " + r.status + ")");
+        box.style.display = "none";
+        // если нет токена — можно перекинуть на login
+        setTimeout(() => window.location.href = "/login.html", 900);
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

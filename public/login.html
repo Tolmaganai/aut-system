@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Login</h1>
+
+    <form class="form" id="loginForm">
+      <div class="field">
+        <label>Email:</label>
+        <input id="email" type="email" placeholder="test@mail.com" required />
+      </div>
+      <div class="field">
+        <label>Password:</label>
+        <input id="password" type="password" placeholder="password123" required />
+      </div>
+
+      <button type="submit">Log in</button>
+      <div id="msg" class="msg"></div>
+
+      <div class="small">
+        No account? <a href="/register.html">Register</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const msg = document.getElementById("msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.style.display = "block";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const r = await apiPost("/login", { email, password });
+
+      if (r.ok && r.data?.success && r.data?.data?.token) {
+        localStorage.setItem("token", r.data.data.token);
+        setMsg(msg, "ok", "Успешный вход! Перехожу в профиль…");
+        setTimeout(() => window.location.href = "/profile.html", 600);
+      } else {
+        const m = r.data?.error?.message || "Неверные данные";
+        setMsg(msg, "err", m + " (status " + r.status + ")");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Register</h1>
+
+    <form class="form" id="regForm">
+      <div class="field">
+        <label>Email:</label>
+        <input id="email" type="email" placeholder="you@mail.com" required />
+      </div>
+      <div class="field">
+        <label>Password:</label>
+        <input id="password" type="password" placeholder="min 8 chars" required minlength="8" />
+      </div>
+
+      <button type="submit">Register</button>
+      <div id="msg" class="msg"></div>
+
+      <div class="small">
+        Уже есть аккаунт? <a href="/login.html">Login</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    const form = document.getElementById("regForm");
+    const msg = document.getElementById("msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.style.display = "block";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const r = await apiPost("/register", { email, password });
+
+      if (r.ok && r.data?.success) {
+        setMsg(msg, "ok", "Регистрация успешна! Теперь войдите.");
+        setTimeout(() => window.location.href = "/login.html", 800);
+      } else {
+        const m = r.data?.error?.message || "Ошибка регистрации";
+        setMsg(msg, "err", m + " (status " + r.status + ")");
+      }
+    });
+  </script>
+</body>
+</html>
